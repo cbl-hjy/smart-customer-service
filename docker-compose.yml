@@ -1,0 +1,90 @@
+# Smart Customer Service — 双容器编排
+# 设计目标:
+#   1. backend + frontend 分离, 单机 docker-compose
+#   2. SQLite + chroma 用 named volume 持久化(compose down 不丢, down -v 才删)
+#   3. Phoenix trace 可选(profile: trace, 默认不启动)
+#   4. healthcheck 确保 backend 就绪后 frontend 才启动
+#   5. secrets 通过 env_file 注入, 不 baked 进镜像
+#
+# 用法:
+#   docker compose up -d                    # 启动 backend + frontend
+#   docker compose --profile trace up -d    # 启动 backend + frontend + Phoenix
+#   docker compose down                     # 停止(数据保留)
+#   docker compose down -v                  # 停止并删除数据
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: scs-backend
+    env_file:
+      - .env.prod
+    environment:
+      # 显式声明容器内路径(覆盖 .env 里的本地路径)
+      - CHROMA_DB_PATH=/app/data/chroma
+      - SQLITE_DB_PATH=/app/data/conversations.db
+      - BUSINESS_DB_PATH=sqlite+aiosqlite:///app/data/business.db
+      - SQLITE_JOURNAL_MODE=WAL
+      - HF_ENDPOINT=https://hf-mirror.com
+    volumes:
+      # SQLite + chroma 持久化(compose down 不丢, down -v 才删)
+      - backend_data:/app/data
+      # 模型缓存(避免重启重新下载)
+      - backend_models:/app/models
+      # 日志
+      - backend_logs:/app/logs
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    # k8s 扩展点: 资源限制 + 就绪探针
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 2G
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: scs-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  # Phoenix trace — 可选, 默认不启动
+  # 用法: docker compose --profile trace up -d phoenix
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    container_name: scs-phoenix
+    profiles: ["trace"]
+    ports:
+      - "6006:6006"
+    volumes:
+      - phoenix_data:/phoenix/data
+    restart: unless-stopped
+
+volumes:
+  backend_data:
+    driver: local
+  backend_models:
+    driver: local
+  backend_logs:
+    driver: local
+  phoenix_data:
+    driver: local

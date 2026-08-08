@@ -1,0 +1,59 @@
+# Phase 1 MVP dependencies
+# Python >= 3.12 required (llama-index 0.11+ dropped 3.9 support)
+# Install: pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+
+# Web framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+sse-starlette>=2.1.2
+
+# RAG framework
+llama-index>=0.11.0
+llama-index-core>=0.11.0
+llama-index-embeddings-huggingface>=0.3.0
+llama-index-llms-deepseek>=0.1.0
+llama-index-vector-stores-chroma>=0.2.0
+
+# Vector store
+chromadb>=0.5.5
+
+# Embedding model — 直接用 transformers 加载 BGE，不依赖 sentence-transformers
+# (sentence-transformers 5.x 有 breaking change 导致旧模型加载失败)
+# ModelScope 作为 HuggingFace 国内镜像 fallback，下载极慢时自动切换
+transformers>=4.40.0
+torch>=2.0.0
+modelscope>=1.15.0
+# 注：BGE-M3 / dense+sparse 混合检索所需的 FlagEmbedding 当前未被任何代码 import
+# （项目直接 transformers 加载 BGE + bge-reranker-base），属死依赖，移除以避免装 ~2GB 重型包。
+# 若日后真要上 FlagEmbedding，再显式加回并锁定版本。
+
+# LLM (DeepSeek via OpenAI-compatible API)
+openai>=1.40.0
+
+# Database
+sqlmodel>=0.0.21
+aiosqlite>=0.20.0
+
+# Graph retrieval (networkx 图检索)
+networkx>=3.0
+
+# Utils
+python-dotenv>=1.0.1
+pydantic>=2.8.0
+jieba>=0.42.1
+httpx>=0.27.0  # API 测试 + SSE 流式请求
+
+# Monitoring (Phase 5) — Phoenix + OpenInference 自动 instrumentor。
+# register() 注册 OTel collector，OpenAIInstrumentor 自动把所有 OpenAI 调用录成 span。
+arize-phoenix>=19.0.0
+openinference-instrumentation-openai
+openinference-instrumentation-llama-index
+prometheus_client>=0.20.0  # /metrics 指标端点（main.py 直接引用）
+
+# Phase 2-2 混合检索词法召回（BM25 中文分词 + 词频融合）
+# jieba 已在上方声明；rank_bm25 提供 BM25Okapi 词法检索
+rank_bm25>=0.2.2
+
+# Test (可选，运行 pytest 需要)
+pytest>=8.0.0
+pytest-asyncio>=0.23.0

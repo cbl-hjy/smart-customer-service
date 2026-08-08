@@ -1,0 +1,20 @@
+# Frontend .dockerignore — 减少 build context 体积
+node_modules/
+dist/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
+vite_*.log
+
+# env 文件(构建时用 ENV 注入, 不拷贝本地 .env)
+.env
+.env.local
+.env.dev
+.env.prod
+
+# 测试
+src/hooks/_test_perm.ts

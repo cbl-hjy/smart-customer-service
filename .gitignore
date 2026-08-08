@@ -1,0 +1,126 @@
+# ─────────────────────────────────────────────
+# .gitignore — 只提交源码，排除一切敏感/数据/内部文件
+# ─────────────────────────────────────────────
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# ── 安全：环境变量与密钥（一律不进库）──
+.env
+.env.local
+.env.dev
+.env.prod
+.env.test
+docker/.env
+*.key
+*.pem
+*.p12
+*.jks
+*.cer
+*.crt
+
+# ── 数据 / 运行产物（不提交）──
+# 知识库源文档（业务资料，不上传；仅保留目录占位）
+backend/data/raw/*.md
+backend/data/processed/*
+backend/data/chroma/*
+backend/data/graph/*
+backend/data/eval_*.json
+backend/data/golden_set.json*
+backend/data/bad_cases.json
+backend/data/_faq_full.md
+!backend/data/raw/.gitkeep
+!backend/data/processed/.gitkeep
+!backend/data/chroma/.gitkeep
+
+# 根目录数据（保险）
+/data/
+
+# 数据库
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite3
+
+# ML 模型（体积大，运行时下载）
+backend/models/
+models/
+
+# 测试数据目录（一次性实验产物）
+backend/data_test*/
+backend/data_test2/
+
+# Frontend
+node_modules/
+dist/
+
+# ── 日志 / 临时文件 ──
+*.log
+*.sse
+*.err
+_*.py
+_*.log
+_*.json
+_*.sse
+_*.err
+body*.json
+chat_body*.json
+loadtest_*
+baseline.sse
+.eval.lock
+backend_restart.log
+uvicorn_*.log
+stream_*.err
+vite_*.log
+*.tmp
+
+# ── 一次性开发/验证脚本（保留正式 test_*.py）──
+backend/backend.py
+backend/run_phoenix.py
+backend/verify_*.py
+backend/scripts/verify_*.py
+backend/scripts/eval_*.py
+backend/scripts/bad_case_analysis.py
+backend/scripts/collect_bad_cases.py
+backend/scripts/cost_compare_report.py
+backend/scripts/rerank_reeval.py
+backend/scripts/split_faq.py
+backend/scripts/regression_check.py
+# 依赖上述内部验证脚本的测试（clone 后无法独立运行）
+backend/test_collect_bad_cases.py
+backend/test_eval_gate.py
+backend/test_regression_check.py
+
+# ── 内部文档（一律不上传）──
+docs/
+*_REPORT_*.md
+CLAUDE.md
+CONTEXT.md
+PROJECT_CONTEXT.md
+*.md.bak
+
+# ── 容器数据卷 / 本地可选服务（Langfuse 追踪栈，含默认凭据占位，已弃用）──
+docker/
+
+# ── 可观测 / 本地工具 ──
+.phoenix/
+.phoenix*
+
+# IDE / OS
+.vscode/
+.idea/
+.cursorrules
+.windsurfrules
+.DS_Store
+Thumbs.db
+
+# Claude / AI 工作区
+.claude/
+.workbuddy/

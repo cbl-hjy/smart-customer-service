@@ -1,0 +1,58 @@
+# Backend .dockerignore — 减少 build context 体积
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 测试与临时文件(镜像只装运行时)
+test_*.py
+*_test.py
+verify_*.py
+debug_*.py
+diag_*.py
+fix_*.py
+patch_*.py
+gen_*.py
+_*.py
+_*.log
+*.log
+loadtest_*.py
+loadtest_*.json
+loadtest_*.err
+baseline.sse
+body*.json
+chat_body*.json
+.eval.lock
+backend_restart.log
+uvicorn_*.log
+
+# 数据库文件(用 volume 持久化,不进镜像)
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+data/conversations*.db
+data/business*.db
+data_test*/
+data_test2/
+data_test3/
+
+# 模型缓存(构建时重新下载,不拷贝本地)
+models/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.pytest_cache/
+
+# Phoenix 本地 db(运行时新建)
+.phoenix/
+
+# env 文件(secrets 不进镜像)
+.env
+.env.dev
+.env.prod
+.env.local
